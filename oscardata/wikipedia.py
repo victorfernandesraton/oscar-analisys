@@ -38,7 +38,7 @@ class WikipediaExtractor:
             lambda x: f"https://en.wikipedia.org/wiki/{x}_Academy_Awards"
         )
 
-        return cerimony_list_df
+        return cerimony_list_df[:-1]
 
     def get_movies_all(self, dataframe: pd.DataFrame) -> pd.DataFrame:
         movies_in_ceremony_list = list()

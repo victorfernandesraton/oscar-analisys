@@ -1,13 +1,15 @@
+
+import logging
+from datetime import datetime
+
+import pandas as pd
+from decouple import config
+from oscardata.omdb import OmdbExtractor
+from oscardata.wikipedia import WikipediaExtractor
+
+logging.basicConfig(level=logging.INFO)
+
 if __name__ == "__main__":
-    import logging
-    from datetime import datetime
-
-    import pandas as pd
-    from decouple import config
-    from omdb import OmdbExtractor
-    from wikipedia import WikipediaExtractor
-
-    logging.basicConfig(level=logging.INFO)
 
     omdb_api_keys = config("OMDB_API_KEY", "").split(";")
 
@@ -22,13 +24,11 @@ if __name__ == "__main__":
     ceremonies = ceremonies.tail(40)
     # ceremonies = pd.read_csv("ceremony_base.csv", sep=";")
 
-    ceremonies.to_csv("ceremony_base.csv")
+    ceremonies.to_csv("ceremony_base.csv", sep=";", index="#")
 
     winners = wikipedia_extractor.get_movies_all(ceremonies[:-1])
-
-    # winners = pd.read_csv("nominated_all.csv", sep=";")
-
-    winners.to_csv("winners_base.csv")
+    # winners = pd.read_csv("winners_base.csv", sep=",", index_col=False)
+    winners.to_csv("winners_base.csv", index=False)
 
     # Enrich winners data with OMDb data
     logging.info(winners.columns)
@@ -46,6 +46,9 @@ if __name__ == "__main__":
     final_df = pd.merge(
         winners, enriched_winners_df, on=["Movie", "Release"], how="left"
     )
+
+    # final_df = pd.read_csv("oscar_winners_enriched.csv", index_col=False, sep=";")
+    # final_df.columns()
 
     # Print or save the DataFrame (example: saving to CSV)
     final_df.to_csv("oscar_winners_enriched.csv", index=False, sep=";")

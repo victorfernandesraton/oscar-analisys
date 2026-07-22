@@ -2,6 +2,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 import streamlit as st
+from streamlit.web import cli
+
 
 st.title("O preço do oscar", anchor="h1")
 
@@ -22,12 +24,14 @@ st.write("""
 
 nominated_enrriched_df = pd.read_csv("oscar_winners_enriched.csv", sep=";")
 categories_df = nominated_enrriched_df["Category"].drop_duplicates()
-nominated_enrriched_df = nominated_enrriched_df.rename(columns={"#": "Edition"})
+nominated_enrriched_df = nominated_enrriched_df.rename(
+    columns={"#": "Edition"})
 
 category = st.selectbox(label="Categoria", options=categories_df)
 
 if category in ["Best Foreign Language Film", "Best International Feature Film"]:
-    category = ["Best Foreign Language Film", "Best International Feature Film"]
+    category = ["Best Foreign Language Film",
+                "Best International Feature Film"]
 else:
     category = [category]
 
@@ -39,7 +43,8 @@ category_str = ", ".join(map(lambda x: f"'{x}'", category))
 movie_df = nominated_enrriched_df.query(
     f"Category in [{category_str}] and Cost > 0 and Winner == True"
 )
-plt.title(f"Evolução do custos dos fimes  vencedores ma(s) categoria(s) {category_str}")
+plt.title(
+    f"Evolução do custos dos fimes  vencedores ma(s) categoria(s) {category_str}")
 sns.set_theme(style="ticks")
 sns.scatterplot(data=movie_df, x="Release", y="Cost")
 sns.regplot(
@@ -83,7 +88,8 @@ year = st.selectbox(
     label="Ano", options=map(lambda x: x + 1, years.sort_values(ascending=False))
 )
 
-movie_winner_indication_df = nominated_enrriched_df.query(f"Release == {year - 1}")
+movie_winner_indication_df = nominated_enrriched_df.query(
+    f"Release == {year - 1}")
 
 movie_wins_nominations = (
     movie_winner_indication_df.groupby(["Movie"])["Winner"]
@@ -104,7 +110,8 @@ top_5_nominated_melted = pd.melt(
 )
 
 fig, ax = plt.subplots(figsize=(10, 6))
-sns.barplot(x="Movie", y="Count", hue="Award", data=top_5_nominated_melted, ax=ax)
+sns.barplot(x="Movie", y="Count", hue="Award",
+            data=top_5_nominated_melted, ax=ax)
 plt.xticks(rotation=45, ha="right")
 st.pyplot(fig)
 

@@ -17,3 +17,5 @@ dependencies = [
 
 [project.scripts]
 oscardata = "oscardata.__main__:main"
+[tool.uv]
+package = true
